@@ -12,9 +12,9 @@
 ### Render the Quarto document:
 - Create a Quarto document by going to File → New File → Quarto Document, and name it `diabetes_analysis.qmd`
 - Click the **Render** button at the top of the source pane (it has a blue arrow/play icon)
-- Alternatively, run `quarto::quarto_render("diabetes_analysis.qmd")` in the R console
 - This reads in the cleaned CSV and regenerates the descriptive statistics table, regression results, figure, and standard deviation calculations
 - The rendered output will open automatically as an HTML file (or open it manually by double-clicking `diabetes_analysis.html` in your project folder)
+- From there you can being to create your descriptive stats, table 1, figure 1, functions, inlines, etc.
 
 ## About the data
 
