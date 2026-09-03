@@ -1,7 +1,120 @@
 ---
-title: "Diabetes_Analysis"
-format: html
-editor: visual
+title: "Diabetes Analysis Final Project"
+author: "Ebony Christie"
+format:
+  html:
+    theme: yeti
+execute: 
+  echo: false
+  message: false
+  warning: false
 ---
 
+This analysis uses the "diabetes" dataset, funded by the National
+Institute of Diabetes and Digestive and Kidney Diseases (NIDDK) and
+donated to UCI by Vincent Sigillito of Johns Hopkins. It contains data
+from 768 female participants of Pima Indian heritage, collected as part
+of a longitudinal diabetes study, with several clinical variables —
+including pregnancies, glucose, BMI, and age — used to examine risk
+factors for a type 2 diabetes diagnosis within 5 years.
+```{r}
+#| message: false
+#| warning: false
+```
 
+```{r}
+library(tidyverse)
+library(here)
+library(gtsummary)
+```
+
+```{r}
+source(here::here("R", "clean_data.R"))
+```
+
+
+```{r}
+#| label: tbl-summary
+#| tbl-cap: "Descriptive Statistics by Number of Pregnancies"
+diabetes_selected <- diabetes_selected |>
+  mutate(pregnancy_group = factor(pregnancy_num))
+
+diabetes_table <- tbl_summary(
+  diabetes_selected,
+  by = pregnancy_group,
+  include = c(pregnancy_num, bmi, age, `glucose_mg-dl`),
+  statistic = list(
+    all_categorical() ~ "{n} ({p}%)"
+  ),
+  label = list(
+    pregnancy_num ~ "Number of Pregnancies",
+    bmi ~ "BMI",
+    age ~ "Age (years)",
+    `glucose_mg-dl` ~ "Glucose (mg/dL)"
+  ),
+  missing_text = "Missing"
+) |>
+  add_overall()
+
+diabetes_table
+```
+@tbl-summary presents descriptive statistics describing the characteristics
+of participants in the study related to age, BMI, and glucose level,
+stratified by number of pregnancies. The sample included 
+`r nrow(diabetes_selected)` participants, with a mean age of
+`r inline_text(diabetes_table, variable = age)`.
+
+
+```{r}
+#| label: tbl-regression
+#| tbl-cap: "Linear regression of glucose on age, BMI, and number of pregnancies"
+
+linear_model <- lm(`glucose_mg-dl` ~ age + bmi + pregnancy_num,
+                    data = diabetes_selected
+)
+
+tbl_regression(
+  linear_model,
+  intercept = TRUE,
+  label = list(
+    age ~ "Age (years)",
+    bmi ~ "BMI",
+    pregnancy_num ~ "Number of Pregnancies"
+  )
+)
+```
+```{r}
+#| label: fig-glucose-bmi
+#| fig-cap: "Relationship between BMI and glucose level"
+
+ggplot(diabetes_selected, aes(x = bmi, y = `glucose_mg-dl`, color = bmi)) +
+  geom_point() +
+  scale_color_distiller(palette = "Spectral")
+```
+```{r}
+#| label: Calculationg Standard Deviation for Variables
+
+# Function to calculate standard deviation with NA handling
+new_sd <- function(x, na.rm = TRUE) {
+  if (na.rm) {
+    # remove NAs
+    new_x <- na.omit(x)
+  } else {
+    # don't remove NAs
+    new_x <- x
+  }
+  
+  if (length(new_x) <= 1) {
+    return_val <- NA
+  } else {
+    demeaned_x <- new_x - mean(new_x)
+    squared_demeaned_x <- demeaned_x^2
+    sum_of_squares <- sum(squared_demeaned_x)
+    n_minus_1 <- length(new_x) - 1
+    std_dev <- sqrt(sum_of_squares / n_minus_1)
+    return_val <- std_dev
+  }
+  
+  return(return_val)
+}
+```
