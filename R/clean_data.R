@@ -14,9 +14,10 @@ class(diabetes)
 head(diabetes)
 
 # Select the four variables
-diabetes_selected <- diabetes |>
-	select(pregnancy_num, bmi, age, glucose_mg-dl)
 
+# if the column is named with a hyphen
+diabetes_selected <- diabetes |>
+	select(pregnancy_num, bmi, age, `glucose_mg-dl`)
 
 # Display the selected variables
 View(diabetes_selected)
