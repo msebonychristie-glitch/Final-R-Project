@@ -61,9 +61,10 @@ diabetes_table
 @tbl-summary presents descriptive statistics describing the characteristics
 of participants in the study related to age, BMI, and glucose level,
 stratified by number of pregnancies. The sample included 
-`r nrow(diabetes_selected)` participants, with a mean age of
-`r inline_text(diabetes_table, variable = age)`.
+`r nrow(diabetes_selected)` participants, with an overall mean age of
+`r inline_text(diabetes_table, variable = age, column = "stat_0")`.
 
+See @tbl-regression for the linear regression of glucose on age, BMI, and number of pregnancies
 
 ```{r}
 #| label: tbl-regression
@@ -83,6 +84,7 @@ tbl_regression(
   )
 )
 ```
+See @fig-glucose-bmi for the relationship between BMI and glucose.
 ```{r}
 #| label: fig-glucose-bmi
 #| fig-cap: "Relationship between BMI and glucose level"
@@ -91,10 +93,22 @@ ggplot(diabetes_selected, aes(x = bmi, y = `glucose_mg-dl`, color = bmi)) +
   geom_point() +
   scale_color_distiller(palette = "Spectral")
 ```
-```{r}
-#| label: Calculationg Standard Deviation for Variables
 
-# Function to calculate standard deviation with NA handling
+```{r}
+#| label: sd-function
+# Calculating the SD manually, step by step
+x <- diabetes_selected$`glucose_mg-dl`
+demeaned_x <- x - mean(x, na.rm = TRUE)
+squared_demeaned_x <- demeaned_x^2
+sum_of_squares <- sum(squared_demeaned_x, na.rm = TRUE)
+n_minus_1 <- length(na.omit(x)) - 1
+std_dev <- sqrt(sum_of_squares / n_minus_1)
+std_dev
+```
+
+```{r}
+#| label: sd-function-def
+# Wrapping the steps above into a function, with NA handling
 new_sd <- function(x, na.rm = TRUE) {
   if (na.rm) {
     # remove NAs
@@ -118,3 +132,17 @@ new_sd <- function(x, na.rm = TRUE) {
   return(return_val)
 }
 ```
+
+```{r}
+#| label: sd-example
+# Using new_sd() on glucose
+glucose_sd_result <- new_sd(diabetes_selected$`glucose_mg-dl`)
+glucose_sd_result
+```
+The numbers demonstrates the creation of a function to calculate
+standard deviation which matches the manual SD (listed 1st), using glucose as the specific variable on which the
+function is applied. The calculated standard deviation for glucose,
+using the `new_sd()` function, is `r round(glucose_sd_result, 2)`.
+
+
+
